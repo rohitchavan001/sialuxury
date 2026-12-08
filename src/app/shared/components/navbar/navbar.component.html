@@ -1,4 +1,4 @@
-<header class="sia-header">
+<header class="sia-header" (mouseleave)="scheduleCloseMenu()">
   <!-- Top Bar with Currency, Brand, and Utilities -->
   <div class="header-top container">
     <!-- Left: Hamburger (Mobile) + Currency + Search (Desktop) -->
@@ -41,7 +41,7 @@
 
     <!-- Center: Brand Logo -->
     <div class="header-center">
-      <a routerLink="/" class="brand-title">SIA LUXURY</a>
+      <a routerLink="/" class="brand-title" (click)="closeMenuImmediate()">SIA LUXURY</a>
     </div>
 
     <!-- Right: Search (Mobile), User, Wishlist, Bag -->
@@ -62,7 +62,7 @@
       </button>
     </div>
 
-    <!-- Mobile Full-Width Search Bar Overlay (Drops below header when active) -->
+    <!-- Mobile Full-Width Search Bar Overlay -->
     <div class="mobile-search-bar" *ngIf="showSearch">
       <div class="mobile-search-inner">
         <i class="fa-solid fa-magnifying-glass search-icon"></i>
@@ -83,16 +83,84 @@
     </div>
   </div>
 
-  <!-- Main Navigation Row: Clean, simple & compact -->
-  <nav class="header-nav">
+  <!-- Main Navigation Row: 11 Curated Categories with Mega-Menu Subnav -->
+  <nav class="header-nav" aria-label="Primary Navigation">
     <div class="container nav-links-wrap">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">HOME</a>
-      <a routerLink="/products" [queryParams]="{category: 'All'}" routerLinkActive="active">NEW ARRIVALS</a>
-      <a routerLink="/products" [queryParams]="{category: 'All'}" routerLinkActive="active">COLLECTION</a>
-      <a routerLink="/products" [queryParams]="{category: 'Lehenga'}" routerLinkActive="active">FESTIVAL EDIT</a>
-      <a routerLink="/products" [queryParams]="{category: 'All'}" routerLinkActive="active">READY TO SHIP</a>
-      <a routerLink="/about" routerLinkActive="active">CLIENT DIARIES</a>
-      <a routerLink="/about" routerLinkActive="active">CONTACT</a>
+      <div 
+        class="nav-item-trigger" 
+        *ngFor="let nav of navCategories"
+        (mouseenter)="openMenu(nav.id)"
+        [class.is-open]="activeMenuId === nav.id"
+      >
+        <a 
+          [routerLink]="nav.route" 
+          [queryParams]="nav.queryParams || null" 
+          (click)="closeMenuImmediate()"
+          class="nav-top-link"
+        >
+          <span>{{ nav.shortLabel || nav.label }}</span>
+          <i class="fa-solid fa-chevron-down nav-caret"></i>
+        </a>
+      </div>
     </div>
   </nav>
+
+  <!-- Full-Width Luxury Mega-Menu Dropdown -->
+  <div 
+    class="mega-menu-panel" 
+    [class.is-open]="!!activeMenu"
+    (mouseenter)="keepMenuOpen()" 
+    (mouseleave)="scheduleCloseMenu()"
+  >
+    <div class="container mega-menu-inner" *ngIf="activeMenu">
+      <!-- 2-Level Grouped Columns (Women's Wear, Men's Wear) -->
+      <div class="mega-groups-grid" *ngIf="activeMenu.groups && activeMenu.groups.length > 0">
+        <div class="mega-group-col" *ngFor="let grp of activeMenu.groups">
+          <a 
+            [routerLink]="grp.route || '/products'" 
+            [queryParams]="grp.queryParams || null" 
+            (click)="closeMenuImmediate()" 
+            class="mega-group-title"
+          >
+            {{ grp.title }}
+          </a>
+          <ul class="mega-sub-list">
+            <li *ngFor="let item of grp.items">
+              <a 
+                [routerLink]="item.route || '/products'" 
+                [queryParams]="item.queryParams || null" 
+                (click)="closeMenuImmediate()"
+              >
+                {{ item.label }}
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 1-Level Multi-Column Links (Unified clean typography matching grouped columns) -->
+      <ul class="mega-sub-list mega-unified-grid" *ngIf="activeMenu.items && activeMenu.items.length > 0">
+        <li *ngFor="let item of activeMenu.items">
+          <a 
+            *ngIf="!item.externalUrl"
+            [routerLink]="item.route || '/products'" 
+            [queryParams]="item.queryParams || null" 
+            (click)="closeMenuImmediate()"
+          >
+            {{ item.label }}
+          </a>
+          <a 
+            *ngIf="item.externalUrl"
+            [href]="item.externalUrl" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            (click)="closeMenuImmediate()"
+            class="is-external"
+          >
+            {{ item.label }} <i class="fa-brands fa-whatsapp"></i>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
 </header>

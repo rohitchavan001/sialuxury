@@ -1176,7 +1176,7 @@
   gap: var(--card-gap);
   will-change: transform;
   transform: translateX(calc(-1 * var(--track-offset, 0) * var(--card-step)));
-  transition: transform 0.65s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .moment-track.no-transition {
@@ -1192,9 +1192,9 @@
   opacity: 0.5;
   z-index: 1;
   transform-origin: center center;
-  transition: transform 0.65s cubic-bezier(0.25, 1, 0.5, 1),
-              opacity 0.65s cubic-bezier(0.25, 1, 0.5, 1),
-              box-shadow 0.65s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Neighbor cards (Left and Right of Center) */
@@ -1224,8 +1224,8 @@
 }
 
 .moment-card.is-center .moment-card-inner {
-  box-shadow: 0 18px 46px rgba(30, 20, 15, 0.16);
-  border: 1px solid rgba(200, 157, 71, 0.35);
+  box-shadow: 0 18px 46px rgba(30, 20, 15, 0.14);
+  border: none;
 }
 
 .moment-img-wrap {
@@ -1387,34 +1387,39 @@
 /* Responsive adjustments */
 @media (max-width: 1200px) {
   .dressed-moment-section {
-    --card-w: 230px;
-    --card-h: 330px;
+    --card-w: 220px;
+    --card-h: 315px;
     --card-gap: 20px;
+    --card-step: calc(var(--card-w) + var(--card-gap));
   }
-  .carousel-arrow.prev { left: 1rem; }
-  .carousel-arrow.next { right: 1rem; }
 }
 
 @media (max-width: 768px) {
   .dressed-moment-section {
     padding: 3.5rem 0 4rem;
-    --card-w: 64vw;
-    --card-h: 92vw;
+    --card-w: min(230px, 58vw);
+    --card-h: min(330px, 82vw);
     --card-gap: 16px;
+    --card-step: calc(var(--card-w) + var(--card-gap));
   }
   .moment-viewport {
-    padding: 2rem 0;
+    padding: 2.25rem 0;
   }
   .moment-card.is-center {
     transform: scale(1.12);
   }
-  .carousel-arrow {
-    width: 38px;
-    height: 38px;
-    font-size: 0.95rem;
+  /* Keep actions visible on touch devices without covering title/price */
+  .moment-card.is-center .moment-card-actions {
+    transform: translateY(0);
+    padding: 0.5rem 0.75rem;
   }
-  .carousel-arrow.prev { left: 0.5rem; }
-  .carousel-arrow.next { right: 0.5rem; }
+  .moment-card.is-center .moment-info {
+    bottom: 2.2rem;
+    padding: 0.85rem 0.75rem 0.55rem;
+  }
+  .moment-card.is-center:hover .moment-info {
+    opacity: 1;
+  }
 }
 
 /* --------------------------------------------------------
@@ -1688,6 +1693,7 @@
   .celebration-right {
     width: 100%;
     overflow-x: auto;
+    scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     padding-bottom: 0.5rem;
@@ -1702,6 +1708,7 @@
   }
   .celebration-pill {
     flex-shrink: 0;
+    scroll-snap-align: start;
     width: 102px;
     height: 310px;
   }
@@ -1861,6 +1868,7 @@
   .celebration-right {
     width: 100%;
     overflow-x: auto;
+    scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     padding-bottom: 0.5rem;
@@ -1875,6 +1883,7 @@
   }
   .celebration-pill {
     flex-shrink: 0;
+    scroll-snap-align: start;
     width: 102px;
     height: 310px;
   }
@@ -1948,37 +1957,6 @@
   .stagger-card.card-two {
     display: none !important;
   }
-
-  /* Moment Carousel Mobile Layout */
-  .moment-card.left-card,
-  .moment-card.right-card {
-    display: none;
-  }
-  .moment-carousel-wrap {
-    gap: 0.5rem;
-    position: relative;
-    padding: 0 1rem;
-  }
-  .moment-cards-container {
-    max-width: 100%;
-    padding: 1.2rem 0;
-  }
-  .moment-card.center-floating .moment-img-wrap {
-    width: min(270px, 75vw);
-    height: 380px;
-    transform: none;
-  }
-  /* On mobile touch devices, keep actions permanently visible */
-  .moment-card-actions {
-    transform: translateY(0);
-    padding: 0.6rem 0.8rem;
-  }
-  .carousel-arrow {
-    width: 38px;
-    height: 38px;
-    font-size: 0.85rem;
-    flex-shrink: 0;
-  }
 }
 
 @media (max-width: 440px) {
@@ -2019,24 +1997,5 @@
   }
   .reserve-title {
     font-size: 1.8rem;
-  }
-  .moment-carousel-wrap {
-    padding: 0;
-  }
-  .moment-card.center-floating .moment-img-wrap {
-    width: min(240px, 80vw);
-    height: 340px;
-  }
-  .carousel-arrow {
-    position: absolute;
-    top: 42%;
-    z-index: 10;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-  }
-  .carousel-arrow.prev {
-    left: 0;
-  }
-  .carousel-arrow.next {
-    right: 0;
   }
 }

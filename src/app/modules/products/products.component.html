@@ -5,48 +5,43 @@
     <span>Added <strong>{{ addedToastProduct.name }}</strong> to bag</span>
   </div>
 
-  <!-- Catalog Banner Header (Home page luxury style) -->
+  <!-- Editorial Collection Header -->
   <header class="catalog-header">
     <div class="container catalog-header-inner">
-      <nav class="sub-breadcrumb" aria-label="Breadcrumb">
-        <a routerLink="/">Home</a>
-        <span class="sep">/</span>
-        <span class="curr">Couture Archives</span>
-      </nav>
-      <span class="catalog-eyebrow">SIA LUXURY ATELIER</span>
-      <h1 class="catalog-title serif-heading">The Haute Couture Archives</h1>
-      <p class="catalog-desc">
-        Explore hand-embroidered bridal lehengas, authentic silk sarees, and royal sherwanis handcrafted by master artisans.
+      <h1 class="catalog-title serif-heading">{{ activePageTitle }}</h1>
+      <p class="catalog-desc" *ngIf="activeMenuConfig?.note; else defaultDesc">
+        {{ activeMenuConfig?.note }}
       </p>
+      <ng-template #defaultDesc>
+        <p class="catalog-desc">
+          Explore hand-embroidered bridal lehengas, authentic silk sarees, royal sherwanis, and Indo-Western couture handcrafted by master artisans.
+        </p>
+      </ng-template>
     </div>
   </header>
 
   <!-- Main Catalog Container -->
   <main class="container catalog-body">
-    <!-- Controls Bar: Category Tabs, Search, Sort -->
-    <div class="catalog-controls">
-      <!-- Category Filter Tabs (Scrollable on mobile) -->
-      <div class="category-tabs" role="tablist">
+    <!-- Top Utility Toolbar (Mahima Mahajan Style: Filter Toggle / Count / Search / Sort) -->
+    <div class="collection-toolbar">
+      <div class="toolbar-left">
         <button 
-          type="button"
-          *ngFor="let cat of categories" 
-          [class.active]="selectedCategory === cat"
-          (click)="setCategory(cat)"
-          role="tab"
-          [attr.aria-selected]="selectedCategory === cat"
+          type="button" 
+          class="mobile-filter-trigger" 
+          (click)="showMobileFilters = true"
         >
-          {{ cat }}
+          <i class="fa-solid fa-sliders"></i>
+          <span>FILTER</span>
         </button>
+        <span class="toolbar-count">{{ filteredProducts.length }} PRODUCTS</span>
       </div>
 
-      <!-- Filter & Sort Bar -->
-      <div class="controls-right">
-        <!-- Search Input -->
+      <div class="toolbar-right">
         <div class="search-input-wrap">
           <i class="fa-solid fa-magnifying-glass search-icon"></i>
           <input 
             type="text" 
-            placeholder="Search couture..." 
+            placeholder="Search couture, fabric, work..." 
             [(ngModel)]="searchQuery"
             (ngModelChange)="onFilterChange()"
           />
@@ -55,123 +50,357 @@
           </button>
         </div>
 
-        <!-- Price Max Slider -->
-        <div class="price-slider-wrap">
-          <label>Max: <strong>{{ cartService.formatPrice(maxPrice) }}</strong></label>
-          <input 
-            type="range" 
-            min="500" 
-            max="3000" 
-            step="50" 
-            [(ngModel)]="maxPrice" 
-            (ngModelChange)="onFilterChange()" 
-          />
-        </div>
-
-        <!-- Sort Dropdown -->
         <div class="sort-wrap">
           <select [(ngModel)]="selectedSort" (ngModelChange)="onFilterChange()" aria-label="Sort products">
-            <option value="featured">Featured Curations</option>
-            <option value="low-high">Price: Low to High</option>
-            <option value="high-low">Price: High to Low</option>
+            <option value="featured">Sort: Featured</option>
+            <option value="low-high">Price, Low to High</option>
+            <option value="high-low">Price, High to Low</option>
+            <option value="a-z">Alphabetically, A-Z</option>
+            <option value="z-a">Alphabetically, Z-A</option>
             <option value="rating">Highest Rated</option>
           </select>
         </div>
       </div>
     </div>
 
-    <!-- Results Meta Line -->
-    <div class="results-meta">
-      <span class="meta-count">
-        Showing <strong>{{ filteredProducts.length }}</strong> creations in <em>{{ selectedCategory }}</em>
-      </span>
-      <button 
-        *ngIf="selectedCategory !== 'All' || searchQuery || maxPrice < 3000" 
-        class="reset-link" 
-        (click)="resetFilters()"
-      >
-        <i class="fa-solid fa-rotate-left"></i> Reset Filters
-      </button>
-    </div>
+    <!-- Mobile Filter Backdrop -->
+    <div class="filter-backdrop" *ngIf="showMobileFilters" (click)="showMobileFilters = false"></div>
 
-    <!-- Skeleton Shimmer Loader during transitions -->
-    <div class="products-grid skeleton-grid" *ngIf="isLoading">
-      <div class="product-card skeleton-card" *ngFor="let s of [1,2,3,4,5,6]">
-        <div class="skeleton-img shimmer"></div>
-        <div class="skeleton-info">
-          <div class="skeleton-line shimmer short"></div>
-          <div class="skeleton-line shimmer long"></div>
-          <div class="skeleton-line shimmer price"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Empty State -->
-    <div class="no-results" *ngIf="!isLoading && filteredProducts.length === 0">
-      <div class="empty-icon-wrap">
-        <i class="fa-solid fa-gem empty-gem"></i>
-      </div>
-      <h3 class="serif-heading">No Creations Found</h3>
-      <p>We couldn't find any pieces matching your current filter criteria.</p>
-      <button class="btn-reset-filters" (click)="resetFilters()">View All Creations</button>
-    </div>
-
-    <!-- Products Grid -->
-    <div class="products-grid" *ngIf="!isLoading && filteredProducts.length > 0">
-      <div 
-        class="product-card" 
-        *ngFor="let p of filteredProducts; let i = index"
-        [style.animationDelay]="(i * 0.05) + 's'"
-      >
-        <!-- Image with center-top framing -->
-        <div class="product-img-wrap">
-          <!-- Badge -->
-          <div class="product-badge" *ngIf="p.badge" [ngClass]="'badge-' + p.badge.toLowerCase()">
-            {{ p.badge }}
-          </div>
-
-          <!-- Wishlist Button (Anchored to top-right of image) -->
-          <button 
-            class="wishlist-btn" 
-            [class.active]="cartService.isWishlisted(p.id)"
-            (click)="toggleWishlist(p.id, $event)"
-            aria-label="Save to Wishlist"
-          >
-            <i [class]="cartService.isWishlisted(p.id) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+    <!-- 2-Column Collection Layout: Left Accordion Filter Sidebar + Right Editorial Grid -->
+    <div class="collection-layout">
+      <!-- Left Filter Sidebar (Desktop) / Slide-In Drawer (Mobile) -->
+      <aside class="filter-sidebar" [class.mobile-open]="showMobileFilters" aria-label="Product Filters">
+        <div class="filter-drawer-header">
+          <span>FILTERS</span>
+          <button type="button" class="drawer-close-btn" (click)="showMobileFilters = false" aria-label="Close Filters">
+            <i class="fa-solid fa-xmark"></i>
           </button>
-
-          <a [routerLink]="['/product', p.id]">
-            <img [src]="p.image" [alt]="p.name" loading="lazy" />
-          </a>
-
-          <!-- Quick Add Hover Bar -->
-          <div class="quick-add-bar">
-            <button class="quick-add-btn" (click)="addToCart(p, $event)" aria-label="Add to Bag">
-              <i class="fa-solid fa-bag-shopping"></i>
-              <span>+ Quick Bag</span>
-            </button>
-          </div>
         </div>
 
-        <!-- Details -->
-        <div class="product-info">
-          <div class="product-header-line">
-            <span class="product-cat">{{ p.category }}</span>
-            <div class="product-rating" *ngIf="p.rating">
-              <i class="fa-solid fa-star gold-icon"></i>
-              <span>{{ p.rating }}</span>
+        <div class="filter-scroll-body">
+          <!-- 1. COLLECTION -->
+          <div class="filter-group" [class.is-open]="openAccordions['collection']">
+            <button type="button" class="filter-group-head" (click)="toggleAccordion('collection')">
+              <span>COLLECTION</span>
+              <i class="fa-solid" [ngClass]="openAccordions['collection'] ? 'fa-minus' : 'fa-plus'"></i>
+            </button>
+            <div class="filter-group-collapse">
+              <div class="filter-group-body">
+                <ul class="filter-list">
+                  <li *ngFor="let menu of catalogMenus">
+                    <button 
+                      type="button" 
+                      class="filter-option-btn" 
+                      [class.active]="selectedMenu === menu.id"
+                      (click)="setMenu(menu.id)"
+                    >
+                      <span class="radio-dot"></span>
+                      <span>{{ menu.label }}</span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
 
-          <h3 class="product-name">
-            <a [routerLink]="['/product', p.id]">{{ p.name }}</a>
-          </h3>
-          <p class="product-sub">{{ p.subtitle }}</p>
-
-          <div class="product-pricing">
-            <span class="current-price">{{ cartService.formatPrice(p.price) }}</span>
-            <span class="original-price" *ngIf="p.originalPrice">{{ cartService.formatPrice(p.originalPrice) }}</span>
+          <!-- 2. PRODUCT TYPE -->
+          <div class="filter-group" *ngIf="availableGarmentTypes.length > 1" [class.is-open]="openAccordions['garmentType']">
+            <button type="button" class="filter-group-head" (click)="toggleAccordion('garmentType')">
+              <span>PRODUCT TYPE</span>
+              <i class="fa-solid" [ngClass]="openAccordions['garmentType'] ? 'fa-minus' : 'fa-plus'"></i>
+            </button>
+            <div class="filter-group-collapse">
+              <div class="filter-group-body">
+                <ul class="filter-list">
+                  <li *ngFor="let type of availableGarmentTypes">
+                    <button 
+                      type="button" 
+                      class="filter-option-btn" 
+                      [class.active]="selectedGarmentType === type"
+                      (click)="setGarmentType(type)"
+                    >
+                      <span class="check-box"><i class="fa-solid fa-check" *ngIf="selectedGarmentType === type"></i></span>
+                      <span>{{ type === 'All' ? 'All Product Types' : type }}</span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
           </div>
+
+          <!-- 3. SUBCATEGORY -->
+          <div class="filter-group" *ngIf="availableSubcategories.length > 1" [class.is-open]="openAccordions['subcategory']">
+            <button type="button" class="filter-group-head" (click)="toggleAccordion('subcategory')">
+              <span>SUBCATEGORY</span>
+              <i class="fa-solid" [ngClass]="openAccordions['subcategory'] ? 'fa-minus' : 'fa-plus'"></i>
+            </button>
+            <div class="filter-group-collapse">
+              <div class="filter-group-body">
+                <ul class="filter-list scrollable-list">
+                  <li *ngFor="let sub of availableSubcategories">
+                    <button 
+                      type="button" 
+                      class="filter-option-btn" 
+                      [class.active]="selectedSubcategory === sub"
+                      (click)="setSubcategory(sub)"
+                    >
+                      <span class="check-box"><i class="fa-solid fa-check" *ngIf="selectedSubcategory === sub"></i></span>
+                      <span>{{ sub === 'All' ? 'All Subcategories' : sub }}</span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. OCCASION -->
+          <div class="filter-group" *ngIf="availableOccasions.length > 1" [class.is-open]="openAccordions['occasion']">
+            <button type="button" class="filter-group-head" (click)="toggleAccordion('occasion')">
+              <span>OCCASION</span>
+              <i class="fa-solid" [ngClass]="openAccordions['occasion'] ? 'fa-minus' : 'fa-plus'"></i>
+            </button>
+            <div class="filter-group-collapse">
+              <div class="filter-group-body">
+                <ul class="filter-list scrollable-list">
+                  <li *ngFor="let occ of availableOccasions">
+                    <button 
+                      type="button" 
+                      class="filter-option-btn" 
+                      [class.active]="selectedOccasion === occ"
+                      (click)="setOccasion(occ)"
+                    >
+                      <span class="check-box"><i class="fa-solid fa-check" *ngIf="selectedOccasion === occ"></i></span>
+                      <span>{{ occ === 'All' ? 'All Occasions' : occ }}</span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. GENDER -->
+          <div class="filter-group" [class.is-open]="openAccordions['gender']">
+            <button type="button" class="filter-group-head" (click)="toggleAccordion('gender')">
+              <span>GENDER</span>
+              <i class="fa-solid" [ngClass]="openAccordions['gender'] ? 'fa-minus' : 'fa-plus'"></i>
+            </button>
+            <div class="filter-group-collapse">
+              <div class="filter-group-body">
+                <ul class="filter-list">
+                  <li>
+                    <button type="button" class="filter-option-btn" [class.active]="selectedGender === 'All'" (click)="setGender('All')">
+                      <span class="radio-dot"></span>
+                      <span>All (Women & Men)</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="filter-option-btn" [class.active]="selectedGender === 'Women'" (click)="setGender('Women')">
+                      <span class="radio-dot"></span>
+                      <span>Women's Wear</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="filter-option-btn" [class.active]="selectedGender === 'Men'" (click)="setGender('Men')">
+                      <span class="radio-dot"></span>
+                      <span>Men's Wear</span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. SIZE -->
+          <div class="filter-group" [class.is-open]="openAccordions['size']">
+            <button type="button" class="filter-group-head" (click)="toggleAccordion('size')">
+              <span>SIZE</span>
+              <i class="fa-solid" [ngClass]="openAccordions['size'] ? 'fa-minus' : 'fa-plus'"></i>
+            </button>
+            <div class="filter-group-collapse">
+              <div class="filter-group-body">
+                <div class="size-pill-grid">
+                  <button 
+                    type="button" 
+                    *ngFor="let sz of availableSizes" 
+                    class="size-pill" 
+                    [class.active]="selectedSize === sz"
+                    (click)="setSize(sz)"
+                  >
+                    {{ sz === 'All' ? 'All' : sz }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. PRICE -->
+          <div class="filter-group" [class.is-open]="openAccordions['price']">
+            <button type="button" class="filter-group-head" (click)="toggleAccordion('price')">
+              <span>PRICE</span>
+              <i class="fa-solid" [ngClass]="openAccordions['price'] ? 'fa-minus' : 'fa-plus'"></i>
+            </button>
+            <div class="filter-group-collapse">
+              <div class="filter-group-body">
+                <div class="sidebar-price-wrap">
+                  <div class="price-readout">
+                    <span>Up to</span>
+                    <strong>{{ cartService.formatPrice(maxPrice) }}</strong>
+                  </div>
+                  <input 
+                    type="range" 
+                    min="500" 
+                    max="3000" 
+                    step="50" 
+                    [(ngModel)]="maxPrice" 
+                    (ngModelChange)="onFilterChange()" 
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8. CUSTOMISATION -->
+          <div class="filter-group" [class.is-open]="openAccordions['customisation']">
+            <button type="button" class="filter-group-head" (click)="toggleAccordion('customisation')">
+              <span>CUSTOMISATION</span>
+              <i class="fa-solid" [ngClass]="openAccordions['customisation'] ? 'fa-minus' : 'fa-plus'"></i>
+            </button>
+            <div class="filter-group-collapse">
+              <div class="filter-group-body">
+                <label class="custom-toggle-label">
+                  <input type="checkbox" [(ngModel)]="onlyCustomisable" (ngModelChange)="onFilterChange()" />
+                  <span>Customisation Available</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Drawer Footer -->
+        <div class="filter-drawer-footer">
+          <button type="button" class="btn-drawer-clear" (click)="resetFilters()">CLEAR ALL</button>
+          <button type="button" class="btn-drawer-apply" (click)="showMobileFilters = false">
+            VIEW {{ filteredProducts.length }} ITEMS
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Main Product Area -->
+      <div class="collection-main">
+        <!-- Active Filter Chips -->
+        <div class="active-chips-bar" *ngIf="hasActiveFilters">
+          <div class="active-chips">
+            <button type="button" class="filter-chip" *ngIf="selectedMenu !== 'all'" (click)="setMenu('all')">
+              {{ activeMenuConfig?.label || selectedMenu }} <i class="fa-solid fa-xmark"></i>
+            </button>
+            <button type="button" class="filter-chip" *ngIf="selectedGarmentType !== 'All'" (click)="setGarmentType('All')">
+              {{ selectedGarmentType }} <i class="fa-solid fa-xmark"></i>
+            </button>
+            <button type="button" class="filter-chip" *ngIf="selectedSubcategory !== 'All'" (click)="setSubcategory('All')">
+              {{ selectedSubcategory }} <i class="fa-solid fa-xmark"></i>
+            </button>
+            <button type="button" class="filter-chip" *ngIf="selectedOccasion !== 'All'" (click)="setOccasion('All')">
+              {{ selectedOccasion }} <i class="fa-solid fa-xmark"></i>
+            </button>
+            <button type="button" class="filter-chip" *ngIf="selectedGender !== 'All'" (click)="setGender('All')">
+              {{ selectedGender }} <i class="fa-solid fa-xmark"></i>
+            </button>
+            <button type="button" class="filter-chip" *ngIf="selectedSize !== 'All'" (click)="setSize('All')">
+              Size: {{ selectedSize }} <i class="fa-solid fa-xmark"></i>
+            </button>
+            <button type="button" class="filter-chip" *ngIf="onlyCustomisable" (click)="onlyCustomisable = false; onFilterChange()">
+              Customisable <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <button type="button" class="reset-link" (click)="resetFilters()">
+            Clear All
+          </button>
+        </div>
+
+        <!-- Skeleton Shimmer Loader -->
+        <div class="products-grid skeleton-grid" *ngIf="isLoading">
+          <div class="product-card skeleton-card" *ngFor="let s of [1,2,3,4,5,6]">
+            <div class="skeleton-img shimmer"></div>
+            <div class="skeleton-info">
+              <div class="skeleton-line shimmer short"></div>
+              <div class="skeleton-line shimmer long"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="no-results" *ngIf="!isLoading && filteredProducts.length === 0">
+          <div class="empty-icon-wrap">
+            <i class="fa-solid fa-gem empty-gem"></i>
+          </div>
+          <h3 class="serif-heading">No Creations Found</h3>
+          <p>We couldn't find any pieces matching your current filter criteria. Contact our atelier for bespoke customisations.</p>
+          <div class="empty-actions">
+            <button class="btn-reset-filters" (click)="resetFilters()">View All Creations</button>
+            <a 
+              href="https://wa.me/919987504308?text=Hello%20SIA%20LUXURY,%20I%20am%20looking%20for%20a%20custom%20couture%20piece." 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              class="btn-whatsapp-empty"
+            >
+              <i class="fa-brands fa-whatsapp"></i> Enquire on WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <!-- Editorial Product Grid (Mahima Mahajan Card Structure) -->
+        <div class="products-grid" *ngIf="!isLoading && filteredProducts.length > 0">
+          <article 
+            class="product-card" 
+            *ngFor="let p of filteredProducts; let i = index"
+            [style.animationDelay]="(i * 0.04) + 's'"
+          >
+            <div class="product-img-wrap">
+              <!-- Minimal Tag Badge -->
+              <span class="product-badge" *ngIf="p.badge">{{ p.badge }}</span>
+
+              <!-- Wishlist Heart -->
+              <button 
+                class="wishlist-btn" 
+                [class.active]="cartService.isWishlisted(p.id)"
+                (click)="toggleWishlist(p.id, $event)"
+                aria-label="Save to Wishlist"
+              >
+                <i [class]="cartService.isWishlisted(p.id) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+              </button>
+
+              <a [routerLink]="['/product', p.id]" class="product-img-link">
+                <img class="img-primary" [src]="p.image" [alt]="p.name" loading="lazy" />
+                <img 
+                  *ngIf="p.gallery && p.gallery.length > 1" 
+                  class="img-secondary" 
+                  [src]="p.gallery[1]" 
+                  [alt]="p.name + ' alternate view'" 
+                  loading="lazy" 
+                />
+              </a>
+
+              <!-- Hover Quick Add Bar -->
+              <div class="quick-add-bar">
+                <button class="quick-add-btn" (click)="addToCart(p, $event)" aria-label="Add to Bag">
+                  <i class="fa-solid fa-bag-shopping"></i>
+                  <span>QUICK ADD</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Minimal Editorial Details Below Image -->
+            <div class="product-info">
+              <h3 class="product-name">
+                <a [routerLink]="['/product', p.id]">{{ p.name }}</a>
+              </h3>
+              <div class="product-pricing">
+                <span class="mrp-label">MRP</span>
+                <span class="current-price">{{ cartService.formatPrice(p.price) }}</span>
+                <span class="original-price" *ngIf="p.originalPrice">{{ cartService.formatPrice(p.originalPrice) }}</span>
+              </div>
+            </div>
+          </article>
         </div>
       </div>
     </div>

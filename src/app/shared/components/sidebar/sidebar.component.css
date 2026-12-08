@@ -254,6 +254,121 @@
   color: var(--text-secondary);
 }
 
+/* Accordion Navigation */
+.accordion-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.accordion-item {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.accordion-trigger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.accordion-main-link {
+  flex: 1;
+  padding: 0.72rem 0.25rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #440B1A;
+  text-decoration: none;
+}
+
+.accordion-toggle-btn {
+  padding: 0.65rem 0.5rem;
+  min-width: 36px;
+  min-height: 36px;
+  color: #8c8277;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.accordion-panel {
+  padding: 0.25rem 0 0.75rem 0.5rem;
+  background: #fdfbf8;
+  border-radius: 2px;
+  animation: accordionExpand 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: top;
+}
+
+@keyframes accordionExpand {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sub-group {
+  margin-bottom: 0.35rem;
+}
+
+.sub-group-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sub-group-link {
+  flex: 1;
+  padding: 0.45rem 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #1e1916;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sub-toggle-btn {
+  padding: 0.35rem 0.5rem;
+  color: #b38b59;
+  font-size: 0.65rem;
+}
+
+.sub-leaf-list {
+  list-style: none;
+  padding-left: 0.75rem;
+  margin-bottom: 0.4rem;
+  border-left: 1px solid rgba(179, 139, 89, 0.35);
+  animation: accordionExpand 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sub-leaf-list.flat {
+  padding-left: 0.35rem;
+  border-left: none;
+}
+
+.sub-leaf-list li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.38rem 0.35rem;
+  font-size: 0.76rem;
+  color: #4a423d;
+  text-decoration: none;
+}
+
+.sub-leaf-list li a:hover {
+  color: #440B1A;
+}
+
+.sub-leaf-list li a i {
+  color: #25D366;
+  font-size: 0.85rem;
+}
+
 .contact-info p {
   margin-bottom: 0.4rem;
   display: flex;

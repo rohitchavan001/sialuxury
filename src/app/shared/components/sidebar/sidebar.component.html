@@ -18,7 +18,7 @@
     <div class="sidebar-quick-bar">
       <a routerLink="/wishlist" (click)="close()" class="quick-pill">
         <i class="fa-regular fa-heart"></i>
-        <span>Wishlist ({{ cartService.wishlistIds.length }})</span>
+        <span>Wishlist</span>
       </a>
       <a routerLink="/profile" (click)="close()" class="quick-pill">
         <i class="fa-regular fa-user"></i>
@@ -26,62 +26,110 @@
       </a>
     </div>
 
-    <!-- 1. Main Collections -->
+    <!-- All 11 Curated Categories Accordion -->
     <div class="sidebar-section">
-      <span class="section-label">COLLECTIONS</span>
-      <ul class="couture-nav-list">
-        <li *ngFor="let item of mainMenus">
-          <a [routerLink]="item.path" [queryParams]="item.query ? {category: item.query} : null" (click)="close()">
-            <span class="menu-name">{{ item.name }}</span>
-            <span class="menu-badge" *ngIf="item.badge">{{ item.badge }}</span>
-            <i class="fa-solid fa-chevron-right arrow-icon" *ngIf="!item.badge"></i>
-          </a>
-        </li>
-      </ul>
+      <span class="section-label">BROWSE CATEGORIES</span>
+      <div class="accordion-list">
+        <div class="accordion-item" *ngFor="let cat of navCategories">
+          <div class="accordion-trigger-row">
+            <a 
+              [routerLink]="cat.route" 
+              [queryParams]="cat.queryParams || null" 
+              (click)="close()" 
+              class="accordion-main-link"
+            >
+              {{ cat.label }}
+            </a>
+            <button 
+              type="button" 
+              class="accordion-toggle-btn" 
+              (click)="toggleCategory(cat.id)"
+              [attr.aria-expanded]="expandedCategoryId === cat.id"
+              [attr.aria-label]="'Toggle ' + cat.label"
+            >
+              <i class="fa-solid" [ngClass]="expandedCategoryId === cat.id ? 'fa-minus' : 'fa-plus'"></i>
+            </button>
+          </div>
+
+          <div class="accordion-panel" *ngIf="expandedCategoryId === cat.id">
+            <!-- 2-Level Groups (Women's Wear, Men's Wear) -->
+            <ng-container *ngIf="cat.groups && cat.groups.length > 0">
+              <div class="sub-group" *ngFor="let grp of cat.groups">
+                <div class="sub-group-row">
+                  <a 
+                    [routerLink]="grp.route || '/products'" 
+                    [queryParams]="grp.queryParams || null" 
+                    (click)="close()" 
+                    class="sub-group-link"
+                  >
+                    {{ grp.title }}
+                  </a>
+                  <button 
+                    type="button" 
+                    class="sub-toggle-btn" 
+                    (click)="toggleGroup(cat.id, grp.title)"
+                    aria-label="Toggle Subcategories"
+                  >
+                    <i class="fa-solid" [ngClass]="isGroupExpanded(cat.id, grp.title) ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                  </button>
+                </div>
+                <ul class="sub-leaf-list" *ngIf="isGroupExpanded(cat.id, grp.title)">
+                  <li *ngFor="let item of grp.items">
+                    <a 
+                      [routerLink]="item.route || '/products'" 
+                      [queryParams]="item.queryParams || null" 
+                      (click)="close()"
+                    >
+                      {{ item.label }}
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </ng-container>
+
+            <!-- 1-Level Items -->
+            <ul class="sub-leaf-list flat" *ngIf="cat.items && cat.items.length > 0">
+              <li *ngFor="let item of cat.items">
+                <a 
+                  *ngIf="!item.externalUrl"
+                  [routerLink]="item.route || '/products'" 
+                  [queryParams]="item.queryParams || null" 
+                  (click)="close()"
+                >
+                  {{ item.label }}
+                </a>
+                <a 
+                  *ngIf="item.externalUrl"
+                  [href]="item.externalUrl" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  (click)="close()"
+                >
+                  {{ item.label }} <i class="fa-brands fa-whatsapp"></i>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- 2. Women's Categories -->
+    <!-- Quick Help Links -->
     <div class="sidebar-section">
-      <span class="section-label">WOMEN</span>
-      <ul class="cat-links">
-        <li *ngFor="let cat of womenCategories">
-          <a routerLink="/products" [queryParams]="{category: cat.query}" (click)="close()">
-            <span>{{ cat.name }}</span>
-            <i class="fa-solid fa-arrow-right-long arrow-icon"></i>
-          </a>
-        </li>
-      </ul>
-    </div>
-
-    <!-- 3. Men's Categories -->
-    <div class="sidebar-section">
-      <span class="section-label">MEN</span>
-      <ul class="cat-links">
-        <li *ngFor="let cat of menCategories">
-          <a routerLink="/products" [queryParams]="{category: cat.query}" (click)="close()">
-            <span>{{ cat.name }}</span>
-            <i class="fa-solid fa-arrow-right-long arrow-icon"></i>
-          </a>
-        </li>
-      </ul>
-    </div>
-
-    <!-- 4. Quick Help Links -->
-    <div class="sidebar-section">
-      <span class="section-label">MORE</span>
+      <span class="section-label">ATELIER SERVICES</span>
       <ul class="nav-links">
         <li>
-          <a routerLink="/about" (click)="close()"><i class="fa-regular fa-circle-question gold-icon"></i> About Us</a>
+          <a routerLink="/products" [queryParams]="{category: 'All'}" (click)="close()"><i class="fa-solid fa-sparkles gold-icon"></i> View All Couture</a>
         </li>
         <li>
-          <a routerLink="/cart" (click)="close()"><i class="fa-solid fa-bag-shopping gold-icon"></i> Bag ({{ cartService.getCartCount() }})</a>
+          <a routerLink="/cart" (click)="close()"><i class="fa-solid fa-bag-shopping gold-icon"></i> Shopping Bag</a>
         </li>
       </ul>
     </div>
 
     <div class="sidebar-footer">
       <div class="contact-info">
-        <p><i class="fa-solid fa-phone gold-icon"></i> +91 98765 43210</p>
+        <p><i class="fa-brands fa-whatsapp gold-icon"></i> +91 99875 04308</p>
         <p><i class="fa-regular fa-envelope gold-icon"></i> help&#64;sialuxury.com</p>
       </div>
     </div>
